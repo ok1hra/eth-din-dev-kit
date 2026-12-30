@@ -1,0 +1,7 @@
+baud,dir,test,bit_err,bits,crc,frame_err,good,junk,kbps,ok,ovf,parity_err,rtt,rtt_max,sent,trunc
+115200,A>B,stream,0,737040,0,0,True,0,79.7,1245,0,0,,,1245,0
+115200,B>A,stream,0,737040,0,0,True,0,79.7,1245,0,0,,,1245,0
+115200,A>B>A,ping,,,,,True,,,539,,,6949,7265,539,
+500000,A>B,stream,0,3200512,0,0,True,0,384.9,1504,0,0,,,1504,0
+500000,B>A,stream,0,3200512,0,0,True,0,384.9,1504,0,0,,,1504,0
+500000,A>B>A,ping,,,,,True,,,633,,,5747,6012,633,

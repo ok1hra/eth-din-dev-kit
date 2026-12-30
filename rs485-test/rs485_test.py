@@ -245,7 +245,8 @@ def main():
                 rows += [dict(test=t, baud=baud, dir=d, **r) for t, d, r in
                          (("stream", "A>B", r1), ("stream", "B>A", r2), ("ping", "A>B>A", r3))]
             bits = sum(r.get("bits", 0) for r in rows if r["baud"] <= SPEC_MAX)
-            print(f"\n{'PASS' if not bad else 'FAIL'} up to {SPEC_MAX} Bd, {bits / 1e6:.1f} Mbit streamed"
+            if not bits: print(f"\nnothing measured up to {SPEC_MAX} Bd, no PASS/FAIL")
+            else: print(f"\n{'PASS' if not bad else 'FAIL'} up to {SPEC_MAX} Bd, {bits / 1e6:.1f} Mbit streamed"
                   + (f", BER < {3 / bits:.0e} (95 %)" if bits and not bad else ""))
     finally:
         for m in (a, b):
