@@ -15,6 +15,8 @@ So **power the module from PoE/DC and unplug USB** before an RS-485 test.
 
 DHCP, name `din485-XXXX.local` (last 4 digits of the ethernet MAC).
 
+Prebuilt images are in `firmware/`: `*-usb-0x0.bin` for esptool at address 0x0, `*-ota.bin` for the web page of a running module.
+
 ## Wiring
 RS-485 is on J7 (RJ45): pin 7 = 485+, pin 8 = 485-, shield = GND_ISO. Connect 7-7, 8-8, shield-shield.
 **J7 also carries +24V (pins 1, 3, 5) and open collectors (2, 4, 6). Never plug it into an ethernet port.**
@@ -28,6 +30,8 @@ RS-485 is on J7 (RJ45): pin 7 = 485+, pin 8 = 485-, shield = GND_ISO. Connect 7-
     ./rs485_test.py A /dev/ttyUSB0   # self-test of one module, PC is B (not the RS-485 driver)
 
 ADM2587E is specified up to 500 kbit/s, higher speeds are informative and do not affect PASS/FAIL.
+
+Measured results: [results/README.md](results/README.md), HTML report `results/report.html` (`./make_report.py`).
 
 ## HTTP API
 | | |
