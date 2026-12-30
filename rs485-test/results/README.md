@@ -15,4 +15,5 @@ Modules din485-39bb (A) and din485-39d3 (B), 0.5 m cable, 13 V supply, 120R at b
 
 The 303 bytes were caused by the test FW, not by the missing pull-down: a software reset keeps DE routed
 to UART RTS, which goes high when the UART is reset. Fix in FW: release DE (`deRelease()`) before `ESP.restart()`.
-`deep` = wake from deep sleep, resets GPIO. A real power-on has not been tested.
+`deep` = wake from deep sleep, resets GPIO.
+Real power-on of 39bb (no resistor), once: 0 bytes received by 39d3 (listening at 115200). Power-on of 39d3 not tested.
