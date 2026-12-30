@@ -14,6 +14,7 @@ thead th{color:var(--ink2);font-weight:500}thead .g{text-align:center;color:var(
 .leg{display:flex;gap:20px;font-size:14px}.leg i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
 #tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
 </style></head><body><main>
+<p class="sub"><a href="report-cs.html">Česky</a></p>
 <h1>RS-485 measurement</h1>
 <p class="sub">ETH32POE DIN module, WIFI version with isolated transceiver ADM2587E. Two modules, 30 December 2026.</p>
 <p class="lead"><b>The link runs without errors from 1200 Bd to 1 MBd in both directions, over 0.5 m and 15 m of cable.</b>
@@ -72,7 +73,7 @@ That puts the bit error rate below 4·10<sup>-7</sup> for each cable (95 % confi
 </tbody></table></div>
 
 <h2>Data patterns</h2>
-<p>Constant and alternating data, 256 byte payload. No errors.</p>
+<p>Constant, alternating and pseudo-random data, 256 byte payload. No errors.</p>
 <div class="scroll"><table><thead><tr><th></th><th class="g" colspan="2">0.5 m</th><th class="g" colspan="2">15 m</th></tr><tr><th>Bd, data</th><th>A→B</th><th>B→A</th><th>A→B</th><th>B→A</th></tr></thead><tbody>
 <tr><th scope="row">115 200, pseudo-random</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
 <tr><th scope="row">115 200, 0x55</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
@@ -92,7 +93,7 @@ That puts the bit error rate below 4·10<sup>-7</sup> for each cable (95 % confi
 <tr><th>Modules</th><td>A = din485-39bb, B = din485-39d3, test firmware 20261230 and 20261230b, supply about 13 V</td></tr>
 <tr><th>Transceiver</th><td>ADM2587E, isolated, half duplex, 500 kbit/s maximum by datasheet</td></tr>
 <tr><th>Wiring</th><td>J7 pin 7 = 485+, pin 8 = 485−, shield = isolated ground. 120 Ω termination on both modules, no bias resistors.</td></tr>
-<tr><th>Cable</th><td>0.5 m and 15 m, cable type not recorded</td></tr>
+<tr><th>Cable</th><td>0.5 m and 15 m, UTP Cat 5e. UTP has no shield, so the cable shield did not connect the isolated grounds.</td></tr>
 <tr><th>Method</th><td>8N1 frames with 16, 64 or 256 byte pseudo-random payload, sequence number and CRC-16. Control and readout over ethernet, because USB disconnects RS-485 from the processor.</td></tr>
 </tbody></table>
 <h2>Not covered</h2>

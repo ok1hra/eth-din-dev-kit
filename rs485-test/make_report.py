@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Builds results/report.html from the CSV files in results/."""
-import csv, json, math, pathlib
+"""Builds results/report.html (English) and results/report-cs.html (Czech) from the CSV files in results/."""
+import csv, json, math, pathlib, re
 R = pathlib.Path(__file__).parent / "results"
 URL = "https://github.com/ok1hra/eth-din-dev-kit/tree/test/rs485-test"
 RAW = "https://github.com/ok1hra/eth-din-dev-kit/raw/test/rs485-test/firmware/"
@@ -65,6 +65,7 @@ thead th{color:var(--ink2);font-weight:500}thead .g{text-align:center;color:var(
 .leg{display:flex;gap:20px;font-size:14px}.leg i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
 #tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
 </style></head><body><main>
+<p class="sub"><a href="report-cs.html">Česky</a></p>
 <h1>RS-485 measurement</h1>
 <p class="sub">ETH32POE DIN module, WIFI version with isolated transceiver ADM2587E. Two modules, 30 December 2026.</p>
 <p class="lead"><b>The link runs without errors from 1200 Bd to 1 MBd in both directions, over 0.5 m and 15 m of cable.</b>
@@ -94,7 +95,7 @@ That puts the bit error rate below @E@ for each cable (95 % confidence).</p>
 @MARGIN@</tbody></table></div>
 
 <h2>Data patterns</h2>
-<p>Constant and alternating data, 256 byte payload. No errors.</p>
+<p>Constant, alternating and pseudo-random data, 256 byte payload. No errors.</p>
 <div class="scroll"><table><thead><tr><th></th><th class="g" colspan="2">0.5 m</th><th class="g" colspan="2">15 m</th></tr><tr><th>Bd, data</th><th>A→B</th><th>B→A</th><th>A→B</th><th>B→A</th></tr></thead><tbody>
 @PATTERN@</tbody></table></div>
 
@@ -106,7 +107,7 @@ That puts the bit error rate below @E@ for each cable (95 % confidence).</p>
 <tr><th>Modules</th><td>A = din485-39bb, B = din485-39d3, test firmware 20261230 and 20261230b, supply about 13 V</td></tr>
 <tr><th>Transceiver</th><td>ADM2587E, isolated, half duplex, 500 kbit/s maximum by datasheet</td></tr>
 <tr><th>Wiring</th><td>J7 pin 7 = 485+, pin 8 = 485−, shield = isolated ground. 120 Ω termination on both modules, no bias resistors.</td></tr>
-<tr><th>Cable</th><td>0.5 m and 15 m, cable type not recorded</td></tr>
+<tr><th>Cable</th><td>0.5 m and 15 m, UTP Cat 5e. UTP has no shield, so the cable shield did not connect the isolated grounds.</td></tr>
 <tr><th>Method</th><td>8N1 frames with 16, 64 or 256 byte pseudo-random payload, sequence number and CRC-16. Control and readout over ethernet, because USB disconnects RS-485 from the processor.</td></tr>
 </tbody></table>
 <h2>Not covered</h2>
@@ -132,4 +133,55 @@ e = math.floor(math.log10(worst)); m = math.ceil(worst / 10 ** e)   # round up, 
 for k, v in dict(URL=URL, RAW=RAW, SPEED=trs, MARGIN=mt, PATTERN=pt, SERIES=json.dumps(series), B1=f"{bits['0.5m']/1e6:.1f}", B2=f"{bits['15m']/1e6:.1f}",
                  E=f"{m}·10<sup>{int(e)}</sup>").items(): page = page.replace(f"@{k}@", v)
 (R / "report.html").write_text(page)
+
+CS = [  # (English, Czech), every English text must be present
+ ('<html lang="en">', '<html lang="cs">'),
+ ('<title>RS-485 measurement, ETH32POE DIN module WIFI', '<title>Měření RS-485, DIN modul ETH32POE WIFI'),
+ ('<a href="report-cs.html">Česky</a>', '<a href="report.html">English</a>'),
+ ('<h1>RS-485 measurement', '<h1>Měření RS-485'),
+ ('ETH32POE DIN module, WIFI version with isolated transceiver ADM2587E. Two modules, 30 December 2026.', 'DIN modul ETH32POE, verze WIFI s izolovaným budičem ADM2587E. Dva moduly, 30. prosince 2026.'),
+ ('The link runs without errors from 1200 Bd to 1 MBd in both directions, over 0.5 m and 15 m of cable.', 'Spojení běží bez chyb od 1200 Bd do 1 MBd v obou směrech, na kabelu 0,5 m i 15 m.'),
+ ('The transceiver is specified up to 500 kbit/s, so 1 MBd is twice its limit. The longer cable made no measurable difference.', 'Budič je podle datasheetu do 500 kbit/s, 1 MBd je tedy dvojnásobek jeho limitu. Delší kabel se na výsledku měřitelně neprojevil.'),
+ ('Test firmware, source, PC script and raw data:', 'Testovací firmware, zdrojový kód, skript pro PC a naměřená data:'),
+ ('branch <b>test</b>, folder rs485-test', 'větev <b>test</b>, složka rs485-test'),
+ ('Download:', 'Ke stažení:'), ('image for USB flashing (address 0x0)', 'obraz pro nahrání přes USB (adresa 0x0)'),
+ ('image for update over ethernet', 'obraz pro aktualizaci po ethernetu'),
+ ('Where the link stops working', 'Kde spojení přestává fungovat'),
+ ('Frames delivered against speed. Both cables: 100 % up to 1 MBd, about 98 to 99 % at 1.2 to 1.4 MBd, 0 % from 1.6 MBd.', 'Doručené rámce podle rychlosti. Oba kabely: 100 % do 1 MBd, asi 98 až 99 % při 1,2 až 1,4 MBd, 0 % od 1,6 MBd.'),
+ ('Frames delivered without error, both directions together. All values are in the table below.', 'Rámce doručené bez chyby, oba směry dohromady. Všechny hodnoty jsou v tabulce níže.'),
+ ('First errors appear at 1.2 MBd. From 1.6 MBd no frame gets through. For real use stay at or below 500 000 Bd.', 'První chyby se objevují při 1,2 MBd. Od 1,6 MBd neprojde žádný rámec. V běžném provozu nepřekračujte 500 000 Bd.'),
+ ('Results by speed', 'Výsledky podle rychlosti'),
+ ('Error-free frames / sent frames. Response is the average time from the end of the request to receiving the complete reply, in ms.', 'Bezchybné rámce / odeslané rámce. Odezva je průměrná doba od konce dotazu do přijetí celé odpovědi, v ms.'),
+ ('Payload is 16 bytes up to 2400 Bd, 64 bytes up to 115 200 Bd and 256 bytes above, which is why the response time does not fall steadily.', 'Rámec nese 16 bajtů dat do 2400 Bd, 64 bajtů do 115 200 Bd a 256 bajtů nad tím, proto odezva neklesá plynule.'),
+ ('A “!” marks a run with any fault: lost frames, or stray bytes on the bus even if every frame arrived.', 'Znak „!“ označuje měření s jakoukoli závadou: ztracené rámce, nebo cizí bajty na sběrnici, i když všechny rámce došly.'),
+ ('request/reply', 'dotaz/odpověď'), ('>response<', '>odezva<'), ('not measured</td>', 'neměřeno</td>'),
+ ('With the longer runs at 115 200 and 500 000 Bd included,', 'Včetně delších běhů na 115 200 a 500 000 Bd prošlo'),
+ ('Mbit went over the 0.5 m cable and', 'Mbit kabelem 0,5 m a'),
+ ('Mbit over the 15 m cable at speeds up to 500 000 Bd, with no error.', 'Mbit kabelem 15 m při rychlostech do 500 000 Bd, bez jediné chyby.'),
+ ('That puts the bit error rate below', 'Bitová chybovost je tedy pod'), ('for each cable (95 % confidence)', 'pro každý kabel (spolehlivost 95 %)'),
+ ('Tolerance to baud rate mismatch', 'Odolnost proti rozladění rychlosti'),
+ ('Module A stayed at 115 200 Bd and module B was detuned. The link holds from −4 % to +5 %, the end of the tested range.', 'Modul A zůstal na 115 200 Bd a modul B byl rozladěný. Spojení drží od −4 % do +5 %, což je konec zkoušeného rozsahu.'),
+ ('B detuned by', 'Rozladění B'), ('Data patterns', 'Datové vzory'),
+ ('Constant, alternating and pseudo-random data, 256 byte payload. No errors.', 'Konstantní, střídavá a pseudonáhodná data, 256 bajtů v rámci. Bez chyb.'),
+ ('>Bd, data<', '>Bd, data<'), ('pseudo-random</th>', 'pseudonáhodná</th>'),
+ ('Quiet bus', 'Klid na sběrnici'),
+ ('Measured on the 0.5 m cable. An idle bus produced no bytes on either module in 5 s. Switching on the supply of one module (one attempt) put nothing on the bus either.', 'Měřeno na kabelu 0,5 m. Na sběrnici v klidu nepřijal za 5 s žádný z modulů ani bajt. Ani zapnutí napájení jednoho modulu (jeden pokus) na sběrnici nic nevyslalo.'),
+ ('<h2>Setup', '<h2>Uspořádání měření'), ('>Modules<', '>Moduly<'), ('test firmware 20261230 and 20261230b, supply about 13 V', 'testovací firmware 20261230 a 20261230b, napájení asi 13 V'),
+ ('>Transceiver<', '>Budič<'), ('isolated, half duplex, 500 kbit/s maximum by datasheet', 'izolovaný, poloviční duplex, podle datasheetu nejvýše 500 kbit/s'),
+ ('>Wiring<', '>Zapojení<'), ('shield = isolated ground. 120 Ω termination on both modules, no bias resistors.', 'stínění = izolovaná zem. Zakončení 120 Ω na obou modulech, bez předpěťových rezistorů.'),
+ ('>Cable<', '>Kabel<'), ('0.5 m and 15 m, UTP Cat 5e. UTP has no shield, so the cable shield did not connect the isolated grounds.', '0,5 m a 15 m, UTP Cat 5e. UTP nemá stínění, izolované země tedy nebyly stíněním kabelu propojené.'),
+ ('>Method<', '>Postup<'), ('8N1 frames with 16, 64 or 256 byte pseudo-random payload, sequence number and CRC-16. Control and readout over ethernet, because USB disconnects RS-485 from the processor.', 'Rámce 8N1 s 16, 64 nebo 256 bajty pseudonáhodných dat, pořadovým číslem a CRC-16. Ovládání a čtení po ethernetu, protože USB odpojuje RS-485 od procesoru.'),
+ ('Not covered', 'Co měření nepokrývá'),
+ ('Cables longer than 15 m, more than two modules on one bus, interference and temperature. Every module has a fixed 120 Ω termination, so a third module would overload the bus.', 'Kabely delší než 15 m, více než dva moduly na sběrnici, rušení a teplotu. Každý modul má pevné zakončení 120 Ω, třetí modul by tedy sběrnici přetěžoval.'),
+ ('transceiver limit 0.5 MBd', 'limit budiče 0,5 MBd'), ("'not measured'", "'neměřeno'"),
+ ("b/1e6+' MBd'", "String(b/1e6).replace('.',',')+' MBd'"), ("${p[1]} %", "${String(p[1]).replace('.',',')} %"),
+ ('"0.5m":"0.5 m"', '"0.5m":"0,5 m"'), ('</i>0.5 m<', '</i>0,5 m<'), ('>0.5 m</th>', '>0,5 m</th>'),
+]
+cs = re.sub(r"(?<!\n)\n(?=[A-Z][a-z]|The |A “)", " ", page)      # join wrapped sentences
+for a, b in CS:
+    assert a in cs, a
+    cs = cs.replace(a, b)
+cs = re.sub(r'(<td class="n">\d+)\.(\d</td>)', r"\1,\2", cs)       # decimal comma
+cs = re.sub(r"(\d)\.(\d) Mbit", r"\1,\2 Mbit", cs)
+(R / "report-cs.html").write_text(cs)
 print({c: bits[c] for c in CABLES}, worst, series)

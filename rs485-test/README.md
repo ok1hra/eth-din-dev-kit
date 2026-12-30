@@ -31,7 +31,7 @@ RS-485 is on J7 (RJ45): pin 7 = 485+, pin 8 = 485-, shield = GND_ISO. Connect 7-
 
 ADM2587E is specified up to 500 kbit/s, higher speeds are informative and do not affect PASS/FAIL.
 
-Measured results: [results/README.md](results/README.md), HTML report `results/report.html` (`./make_report.py`).
+Measured results: [results/README.md](results/README.md), HTML report `results/report.html`, Czech `results/report-cs.html` (`./make_report.py`).
 
 ## HTTP API
 | | |

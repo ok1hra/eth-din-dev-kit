@@ -18,10 +18,10 @@ to UART RTS, which goes high when the UART is reset. Fix in FW: release DE (`deR
 `deep` = wake from deep sleep, resets GPIO.
 Real power-on of 39bb (no resistor), once: 0 bytes received by 39d3 (listening at 115200). Power-on of 39d3 not tested.
 
-## 15 m cable (type not recorded), FW 20261230b
+## 15 m cable (UTP Cat 5e), FW 20261230b
 - 1200 Bd - 1.1 MBd: no errors in both directions. Long run 115200 + 500000: 7.9 Mbit, BER < 4e-7.
 - First errors at 1.2 MBd, nothing passes from 1.6 MBd. Same as with 0.5 m.
 - Patterns: no errors. Baud mismatch at 115200: -4 % to +5 % without errors.
 - The first sweep attempt was aborted by one HTTP timeout to module A (it did not reboot); the repeated sweep is the one stored.
 
-HTML report: `report.html`, built from the CSV files by `../make_report.py`.
+HTML report: `report.html` (English) and `report-cs.html` (Czech), built from the CSV files by `../make_report.py`.

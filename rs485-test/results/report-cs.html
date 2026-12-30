@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Měření RS-485, DIN modul ETH32POE WIFI</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--ink2:#666;--line:#e3e3e3;--s1:#257de0;--s2:#f47230;--good:#006c10;--warn:#8a5a00;--bad:#b32425}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#383838;--s1:#338ced;--s2:#e76624;--good:#0aac23;--warn:#fbb315;--bad:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:32px 20px 64px}h1{font-size:28px;line-height:1.2;margin:0 0 4px}h2{font-size:20px;margin:40px 0 8px}
+p,ul{max-width:70ch}a{color:var(--s1)}.sub,.na,figcaption{color:var(--ink2)}.lead{font-size:18px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{color:var(--ink2);font-weight:500}thead .g{text-align:center;color:var(--ink)}tbody th{font-weight:500}.na{text-align:center}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.good,.warn,.bad{font-weight:700}
+.kv{width:auto}.kv th,.kv td{text-align:left;white-space:normal}figure{margin:16px 0;position:relative}svg{width:100%;height:auto;display:block}
+.leg{display:flex;gap:20px;font-size:14px}.leg i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
+</style></head><body><main>
+<p class="sub"><a href="report.html">English</a></p>
+<h1>Měření RS-485</h1>
+<p class="sub">DIN modul ETH32POE, verze WIFI s izolovaným budičem ADM2587E. Dva moduly, 30. prosince 2026.</p>
+<p class="lead"><b>Spojení běží bez chyb od 1200 Bd do 1 MBd v obou směrech, na kabelu 0,5 m i 15 m.</b> Budič je podle datasheetu do 500 kbit/s, 1 MBd je tedy dvojnásobek jeho limitu. Delší kabel se na výsledku měřitelně neprojevil.</p>
+<p>Testovací firmware, zdrojový kód, skript pro PC a naměřená data: <a href="https://github.com/ok1hra/eth-din-dev-kit/tree/test/rs485-test">github.com/ok1hra/eth-din-dev-kit, větev <b>test</b>, složka rs485-test</a>.<br> Ke stažení: <a href="https://github.com/ok1hra/eth-din-dev-kit/raw/test/rs485-test/firmware/rs485-test-20261230b-usb-0x0.bin">obraz pro nahrání přes USB (adresa 0x0)</a>, <a href="https://github.com/ok1hra/eth-din-dev-kit/raw/test/rs485-test/firmware/rs485-test-20261230b-ota.bin">obraz pro aktualizaci po ethernetu</a>.</p>
+
+<h2>Kde spojení přestává fungovat</h2>
+<figure><div class="leg"><span><i style="background:var(--s1)"></i>0,5 m</span><span><i style="background:var(--s2)"></i>15 m</span></div>
+<svg id="c" viewBox="0 0 900 330" role="img" aria-label="Doručené rámce podle rychlosti. Oba kabely: 100 % do 1 MBd, asi 98 až 99 % při 1,2 až 1,4 MBd, 0 % od 1,6 MBd."></svg><div id="tip"></div>
+<figcaption>Rámce doručené bez chyby, oba směry dohromady. Všechny hodnoty jsou v tabulce níže.</figcaption></figure>
+<p>První chyby se objevují při 1,2 MBd. Od 1,6 MBd neprojde žádný rámec. V běžném provozu nepřekračujte 500 000 Bd.</p>
+
+<h2>Výsledky podle rychlosti</h2>
+<p>Bezchybné rámce / odeslané rámce. Odezva je průměrná doba od konce dotazu do přijetí celé odpovědi, v ms. Rámec nese 16 bajtů dat do 2400 Bd, 64 bajtů do 115 200 Bd a 256 bajtů nad tím, proto odezva neklesá plynule. Znak „!“ označuje měření s jakoukoli závadou: ztracené rámce, nebo cizí bajty na sběrnici, i když všechny rámce došly.</p>
+<div class="scroll"><table><thead><tr><th></th><th class="g" colspan="4">0,5 m</th><th class="g" colspan="4">15 m</th></tr>
+<tr><th>Bd</th><th>A→B</th><th>B→A</th><th>dotaz/odpověď</th><th>odezva</th><th>A→B</th><th>B→A</th><th>dotaz/odpověď</th><th>odezva</th></tr></thead><tbody>
+<tr><th scope="row">1 200</th><td class="n"><span class="good">✓</span> 5/5</td><td class="n"><span class="good">✓</span> 5/5</td><td class="n"><span class="good">✓</span> 3/3</td><td class="n">215,9</td><td class="n"><span class="good">✓</span> 5/5</td><td class="n"><span class="good">✓</span> 5/5</td><td class="n"><span class="good">✓</span> 3/3</td><td class="n">215,9</td></tr>
+<tr><th scope="row">2 400</th><td class="n"><span class="good">✓</span> 7/7</td><td class="n"><span class="good">✓</span> 7/7</td><td class="n"><span class="good">✓</span> 4/4</td><td class="n">108,0</td><td class="n"><span class="good">✓</span> 7/7</td><td class="n"><span class="good">✓</span> 7/7</td><td class="n"><span class="good">✓</span> 4/4</td><td class="n">108,0</td></tr>
+<tr><th scope="row">9 600</th><td class="n"><span class="good">✓</span> 10/10</td><td class="n"><span class="good">✓</span> 10/10</td><td class="n"><span class="good">✓</span> 5/5</td><td class="n">81,1</td><td class="n"><span class="good">✓</span> 10/10</td><td class="n"><span class="good">✓</span> 10/10</td><td class="n"><span class="good">✓</span> 5/5</td><td class="n">81,8</td></tr>
+<tr><th scope="row">19 200</th><td class="n"><span class="good">✓</span> 21/21</td><td class="n"><span class="good">✓</span> 21/21</td><td class="n"><span class="good">✓</span> 10/10</td><td class="n">40,8</td><td class="n"><span class="good">✓</span> 21/21</td><td class="n"><span class="good">✓</span> 21/21</td><td class="n"><span class="good">✓</span> 10/10</td><td class="n">40,5</td></tr>
+<tr><th scope="row">38 400</th><td class="n"><span class="good">✓</span> 42/42</td><td class="n"><span class="good">✓</span> 42/42</td><td class="n"><span class="good">✓</span> 20/20</td><td class="n">20,5</td><td class="n"><span class="good">✓</span> 42/42</td><td class="n"><span class="good">✓</span> 42/42</td><td class="n"><span class="good">✓</span> 20/20</td><td class="n">20,6</td></tr>
+<tr><th scope="row">57 600</th><td class="n"><span class="good">✓</span> 62/62</td><td class="n"><span class="good">✓</span> 62/62</td><td class="n"><span class="good">✓</span> 29/29</td><td class="n">13,7</td><td class="n"><span class="good">✓</span> 62/62</td><td class="n"><span class="good">✓</span> 62/62</td><td class="n"><span class="good">✓</span> 29/29</td><td class="n">13,7</td></tr>
+<tr><th scope="row">115 200</th><td class="n"><span class="good">✓</span> 125/125</td><td class="n"><span class="good">✓</span> 125/125</td><td class="n"><span class="good">✓</span> 54/54</td><td class="n">7,0</td><td class="n"><span class="good">✓</span> 125/125</td><td class="n"><span class="good">✓</span> 125/125</td><td class="n"><span class="good">✓</span> 54/54</td><td class="n">6,9</td></tr>
+<tr><th scope="row">230 400</th><td class="n"><span class="good">✓</span> 69/69</td><td class="n"><span class="good">✓</span> 69/69</td><td class="n"><span class="good">✓</span> 32/32</td><td class="n">12,1</td><td class="n"><span class="good">✓</span> 69/69</td><td class="n"><span class="good">✓</span> 69/69</td><td class="n"><span class="good">✓</span> 32/32</td><td class="n">12,1</td></tr>
+<tr><th scope="row">460 800</th><td class="n"><span class="good">✓</span> 139/139</td><td class="n"><span class="good">✓</span> 139/139</td><td class="n"><span class="good">✓</span> 59/59</td><td class="n">6,2</td><td class="n"><span class="good">✓</span> 139/139</td><td class="n"><span class="good">✓</span> 139/139</td><td class="n"><span class="good">✓</span> 59/59</td><td class="n">6,2</td></tr>
+<tr><th scope="row">500 000</th><td class="n"><span class="good">✓</span> 150/150</td><td class="n"><span class="good">✓</span> 150/150</td><td class="n"><span class="good">✓</span> 63/63</td><td class="n">5,7</td><td class="n"><span class="good">✓</span> 150/150</td><td class="n"><span class="good">✓</span> 150/150</td><td class="n"><span class="good">✓</span> 63/63</td><td class="n">5,7</td></tr>
+<tr class=over><th scope="row">921 600</th><td class="n"><span class="good">✓</span> 277/277</td><td class="n"><span class="good">✓</span> 277/277</td><td class="n"><span class="good">✓</span> 103/103</td><td class="n">3,3</td><td class="n"><span class="good">✓</span> 277/277</td><td class="n"><span class="good">✓</span> 277/277</td><td class="n"><span class="good">✓</span> 103/103</td><td class="n">3,3</td></tr>
+<tr class=over><th scope="row">1 000 000</th><td class="n"><span class="good">✓</span> 301/301</td><td class="n"><span class="good">✓</span> 301/301</td><td class="n"><span class="good">✓</span> 109/109</td><td class="n">3,0</td><td class="n"><span class="good">✓</span> 301/301</td><td class="n"><span class="good">✓</span> 301/301</td><td class="n"><span class="good">✓</span> 109/109</td><td class="n">3,1</td></tr>
+<tr class=over><th scope="row">1 100 000</th><td colspan="4" class="na">neměřeno</td><td class="n"><span class="good">✓</span> 207/207</td><td class="n"><span class="good">✓</span> 207/207</td><td class="n"><span class="good">✓</span> 73/73</td><td class="n">2,8</td></tr>
+<tr class=over><th scope="row">1 200 000</th><td class="n"><span class="warn">!</span> 223/226</td><td class="n"><span class="warn">!</span> 224/226</td><td class="n"><span class="warn">!</span> 77/78</td><td class="n">2,6</td><td class="n"><span class="warn">!</span> 226/226</td><td class="n"><span class="warn">!</span> 224/226</td><td class="n"><span class="good">✓</span> 78/78</td><td class="n">2,6</td></tr>
+<tr class=over><th scope="row">1 400 000</th><td class="n"><span class="warn">!</span> 256/263</td><td class="n"><span class="warn">!</span> 257/263</td><td class="n"><span class="good">✓</span> 86/86</td><td class="n">2,3</td><td class="n"><span class="warn">!</span> 259/263</td><td class="n"><span class="warn">!</span> 260/263</td><td class="n"><span class="good">✓</span> 86/86</td><td class="n">2,3</td></tr>
+<tr class=over><th scope="row">1 600 000</th><td class="n"><span class="bad">✕</span> 0/301</td><td class="n"><span class="bad">✕</span> 0/301</td><td class="n"><span class="bad">✕</span> 0/94</td><td class="n">–</td><td class="n"><span class="bad">✕</span> 0/301</td><td class="n"><span class="bad">✕</span> 0/301</td><td class="n"><span class="bad">✕</span> 0/94</td><td class="n">–</td></tr>
+<tr class=over><th scope="row">1 800 000</th><td class="n"><span class="bad">✕</span> 0/338</td><td class="n"><span class="bad">✕</span> 0/338</td><td class="n"><span class="bad">✕</span> 0/101</td><td class="n">–</td><td colspan="4" class="na">neměřeno</td></tr>
+<tr class=over><th scope="row">2 000 000</th><td class="n"><span class="bad">✕</span> 0/602</td><td class="n"><span class="bad">✕</span> 0/602</td><td class="n"><span class="bad">✕</span> 0/172</td><td class="n">–</td><td class="n"><span class="bad">✕</span> 0/602</td><td class="n"><span class="bad">✕</span> 0/602</td><td class="n"><span class="bad">✕</span> 0/172</td><td class="n">–</td></tr>
+</tbody></table></div>
+<p>Včetně delších běhů na 115 200 a 500 000 Bd prošlo 9,7 Mbit kabelem 0,5 m a 9,7 Mbit kabelem 15 m při rychlostech do 500 000 Bd, bez jediné chyby. Bitová chybovost je tedy pod 4·10<sup>-7</sup> pro každý kabel (spolehlivost 95 %).</p>
+
+<h2>Odolnost proti rozladění rychlosti</h2>
+<p>Modul A zůstal na 115 200 Bd a modul B byl rozladěný. Spojení drží od −4 % do +5 %, což je konec zkoušeného rozsahu.</p>
+<div class="scroll"><table><thead><tr><th></th><th class="g" colspan="2">0,5 m</th><th class="g" colspan="2">15 m</th></tr><tr><th>Rozladění B</th><th>A→B</th><th>B→A</th><th>A→B</th><th>B→A</th></tr></thead><tbody>
+<tr><th scope="row">-5 %</th><td class="n"><span class="bad">✕</span> 0/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="bad">✕</span> 0/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">-4 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">-3 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">-2 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">-1 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+0 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+1 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+2 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+3 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+4 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+<tr><th scope="row">+5 %</th><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td><td class="n"><span class="good">✓</span> 47/47</td></tr>
+</tbody></table></div>
+
+<h2>Datové vzory</h2>
+<p>Konstantní, střídavá a pseudonáhodná data, 256 bajtů v rámci. Bez chyb.</p>
+<div class="scroll"><table><thead><tr><th></th><th class="g" colspan="2">0,5 m</th><th class="g" colspan="2">15 m</th></tr><tr><th>Bd, data</th><th>A→B</th><th>B→A</th><th>A→B</th><th>B→A</th></tr></thead><tbody>
+<tr><th scope="row">115 200, pseudonáhodná</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
+<tr><th scope="row">115 200, 0x55</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
+<tr><th scope="row">115 200, 0x00</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
+<tr><th scope="row">115 200, 0xFF</th><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td><td class="n"><span class="good">✓</span> 17/17</td></tr>
+<tr><th scope="row">500 000, pseudonáhodná</th><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td></tr>
+<tr><th scope="row">500 000, 0x55</th><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td></tr>
+<tr><th scope="row">500 000, 0x00</th><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td></tr>
+<tr><th scope="row">500 000, 0xFF</th><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td><td class="n"><span class="good">✓</span> 75/75</td></tr>
+</tbody></table></div>
+
+<h2>Klid na sběrnici</h2>
+<p>Měřeno na kabelu 0,5 m. Na sběrnici v klidu nepřijal za 5 s žádný z modulů ani bajt. Ani zapnutí napájení jednoho modulu (jeden pokus) na sběrnici nic nevyslalo.</p>
+
+<h2>Uspořádání měření</h2>
+<table class="kv"><tbody>
+<tr><th>Moduly</th><td>A = din485-39bb, B = din485-39d3, testovací firmware 20261230 a 20261230b, napájení asi 13 V</td></tr>
+<tr><th>Budič</th><td>ADM2587E, izolovaný, poloviční duplex, podle datasheetu nejvýše 500 kbit/s</td></tr>
+<tr><th>Zapojení</th><td>J7 pin 7 = 485+, pin 8 = 485−, stínění = izolovaná zem. Zakončení 120 Ω na obou modulech, bez předpěťových rezistorů.</td></tr>
+<tr><th>Kabel</th><td>0,5 m a 15 m, UTP Cat 5e. UTP nemá stínění, izolované země tedy nebyly stíněním kabelu propojené.</td></tr>
+<tr><th>Postup</th><td>Rámce 8N1 s 16, 64 nebo 256 bajty pseudonáhodných dat, pořadovým číslem a CRC-16. Ovládání a čtení po ethernetu, protože USB odpojuje RS-485 od procesoru.</td></tr>
+</tbody></table>
+<h2>Co měření nepokrývá</h2>
+<p>Kabely delší než 15 m, více než dva moduly na sběrnici, rušení a teplotu. Každý modul má pevné zakončení 120 Ω, třetí modul by tedy sběrnici přetěžoval.</p>
+</main><script>
+const S={"0.5m": [[460800, 100.0, 278, 278], [500000, 100.0, 300, 300], [921600, 100.0, 554, 554], [1000000, 100.0, 602, 602], [1200000, 98.89, 447, 452], [1400000, 97.53, 513, 526], [1600000, 0.0, 0, 602], [1800000, 0.0, 0, 676], [2000000, 0.0, 0, 1204]], "15m": [[460800, 100.0, 278, 278], [500000, 100.0, 300, 300], [921600, 100.0, 554, 554], [1000000, 100.0, 602, 602], [1100000, 100.0, 414, 414], [1200000, 99.56, 450, 452], [1400000, 98.67, 519, 526], [1600000, 0.0, 0, 602], [2000000, 0.0, 0, 1204]]},N={"0.5m":"0,5 m","15m":"15 m"},C={"0.5m":"var(--s1)","15m":"var(--s2)"},L=52,W=830,T=24,H=250,x=b=>L+(b-4e5)/17e5*W,y=p=>T+H-p/100*H;
+let g='';const t=(X,Y,s,a='middle')=>`<text x="${X}" y="${Y}" text-anchor="${a}" fill="var(--ink2)" font-size="13">${s}</text>`;
+for(const p of[0,25,50,75,100])g+=`<path d="M${L} ${y(p)}H${L+W}" stroke="var(--line)"/>`+t(L-8,y(p)+4,p+' %','end');
+for(const b of[5e5,1e6,15e5,2e6])g+=t(x(b),T+H+22,String(b/1e6).replace('.',',')+' MBd');
+g+=`<path d="M${x(5e5)} ${T}V${T+H}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/>`+t(x(5e5)+8,T+H-14,'limit budiče 0,5 MBd','start');
+for(const k in S)g+=`<path d="M${S[k].map(p=>x(p[0])+' '+y(p[1])).join('L')}" fill="none" stroke="${C[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+for(const k in S)for(const p of S[k])g+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="${k=='15m'?4:6}" fill="${C[k]}" stroke="var(--bg)" stroke-width="${k=='15m'?1:0}"/>`;
+g+=`<path id="h" stroke="var(--ink2)" d=""/>`;const c=document.getElementById('c'),tip=document.getElementById('tip');c.innerHTML=g;
+const B=[...new Set(Object.values(S).flat().map(p=>p[0]))];
+c.onpointermove=e=>{const r=c.getBoundingClientRect(),X=(e.clientX-r.left)*900/r.width,b=B.reduce((a,q)=>Math.abs(x(q)-X)<Math.abs(x(a)-X)?q:a);
+document.getElementById('h').setAttribute('d',`M${x(b)} ${T}V${T+H}`);tip.innerHTML=`<b>${b.toLocaleString('en').replace(/,/g,' ')} Bd</b><br>`+Object.keys(S).map(k=>{const p=S[k].find(p=>p[0]==b);return N[k]+': '+(p?`${String(p[1]).replace('.',',')} % (${p[2]}/${p[3]})`:'neměřeno')}).join('<br>');
+tip.style.display='block';const q=x(b)*r.width/900;tip.style.left=(q>r.width/2?q-tip.offsetWidth-10:q+10)+'px';tip.style.top=c.offsetTop+r.height*.3+'px'};
+c.onpointerleave=()=>{tip.style.display='none';document.getElementById('h').setAttribute('d','')};
+</script></body></html>
