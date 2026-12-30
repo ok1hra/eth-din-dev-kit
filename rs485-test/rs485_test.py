@@ -226,9 +226,12 @@ def main():
             time.sleep(5)
             for m in (a, b):
                 s = m.stats(); print(f"idle 5 s   {m.name}: bytes={s['bytes']} break={s['break']} frame_err={s['frame_err']} {s['junk_hex']}")
-            b.reset(); a.get("/reboot"); time.sleep(6)
-            s = b.stats()
-            print(f"A rebooted {b.name}: bytes={s['bytes']} break={s['break']} frame_err={s['frame_err']} {s['junk_hex']}")
+            for m in (a, b): print(f"DE resistor {m.name}: {m.get('/de')}")
+            for x, y in ((a, b), (b, a)):
+                for mode in ("sw", "clean", "deep"):
+                    y.reset(); x.get("/reboot", mode=mode); time.sleep(5)
+                    s = y.stats()
+                    print(f"{x.name} reboot {mode:5} -> {y.name}: bytes={s['bytes']} break={s['break']} frame_err={s['frame_err']}")
         else:
             print(f"\n{'baud':>8}  {'A>B':15} {'B>A':15} {'ping A>B>A':15} {'kbit/s':>7} {'RTT avg/max us':>15}")
             for baud in o.bauds:

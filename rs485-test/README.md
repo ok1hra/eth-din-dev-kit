@@ -38,6 +38,8 @@ ADM2587E is specified up to 500 kbit/s, higher speeds are informative and do not
 | `/tx?n=&len=&pat=&gap=` | send frames, pat 0 PRBS, 1 = 55, 2 = 00, 3 = FF, gap in us |
 | `/ping?n=&len=&timeout=` | request/response, RTT is measured from the end of the request |
 | `/wifi` | WiFi scan |
-| `/update` `/reboot` | OTA (POST), restart |
+| `/de` | detects an external pull-up / pull-down on DE (GPIO16) |
+| `/reboot?mode=` | `clean` (default), `sw` = DE left on RTS (sends boot log to the bus), `deep` = full GPIO reset |
+| `/update` | OTA (POST) |
 
 Frame: `A5 5A type pat seq16 len16 payload crc16`, little endian, Modbus CRC from `type` on.

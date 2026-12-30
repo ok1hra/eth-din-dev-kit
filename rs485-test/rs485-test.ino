@@ -17,8 +17,10 @@
 #include <Update.h>
 #include "driver/uart.h"
 #include "esp_log.h"
+#include "esp_sleep.h"
+#include "driver/gpio.h"
 
-#define FW_REV "20261230"
+#define FW_REV "20261230b"
 #define UART UART_NUM_0
 const int PIN_TX = 1, PIN_RX = 3, PIN_DE = 16, PIN_USB = 36, PIN_HWID = 34, PIN_VIN = 35;
 const int PIN_OC[] = {12, 13, 14};    // open collector outputs, kept off
@@ -96,6 +98,28 @@ void consolePrint(const String &s) {                        // USB console only,
   if (!rsMode) uart_write_bytes(UART, s.c_str(), s.length());
 }
 void resetStats() { memset(&st, 0, sizeof st); lastSeq = -1; junkPos = 0; }
+
+// Disconnect DE from UART RTS. A software reset keeps the GPIO matrix, but resets the UART,
+// so RTS would go high and the ROM boot log would be transmitted to the bus.
+void deRelease(gpio_pull_mode_t pull) {
+  gpio_reset_pin((gpio_num_t)PIN_DE);
+  gpio_set_direction((gpio_num_t)PIN_DE, GPIO_MODE_INPUT);
+  gpio_set_pull_mode((gpio_num_t)PIN_DE, pull);
+}
+void restartClean() { deRelease(GPIO_PULLDOWN_ONLY); delay(5); ESP.restart(); }
+// Detect external resistor on DE: compare level with internal ~45k pull-up / pull-down
+String deJson() {
+  xSemaphoreTake(txMux, portMAX_DELAY);
+  uart_wait_tx_done(UART, pdMS_TO_TICKS(2000));
+  int up = 0, dn = 0;
+  deRelease(GPIO_PULLUP_ONLY); delay(3); for (int i = 0; i < 100; i++) up += digitalRead(PIN_DE);
+  deRelease(GPIO_PULLDOWN_ONLY); delay(3); for (int i = 0; i < 100; i++) dn += digitalRead(PIN_DE);
+  uart_set_pin(UART, PIN_TX, PIN_RX, PIN_DE, UART_PIN_NO_CHANGE);
+  xSemaphoreGive(txMux);
+  uartApply();
+  const char *v = up < 5 && dn < 5 ? "pull-down" : up > 95 && dn > 95 ? "pull-up" : up > 95 && dn < 5 ? "none" : "unclear";
+  return String("{\"external_resistor\":\"") + v + "\",\"high_with_pullup\":" + up + ",\"high_with_pulldown\":" + dn + "}";
+}
 
 // ---- receiver ----
 void junk(uint8_t b) { st.junk++; junkBuf[junkPos++ % sizeof junkBuf] = b; }
@@ -281,11 +305,18 @@ void httpSetup() {
     WiFi.scanDelete(); WiFi.mode(WIFI_OFF);
     json(s + "]}");
   });
-  srv.on("/reboot", [] { json("{\"ok\":1}"); delay(200); ESP.restart(); });
+  srv.on("/de", [] { jobRun ? json("{\"error\":\"busy\"}", 409) : json(deJson()); });
+  srv.on("/reboot", [] {                // mode: clean (default) | sw = DE left on RTS | deep = full GPIO reset, like power-on
+    String m = srv.arg("mode");
+    json("{\"ok\":1}"); delay(200);
+    if (m == "deep") { esp_sleep_enable_timer_wakeup(100000); esp_deep_sleep_start(); }
+    if (m == "sw") ESP.restart();
+    restartClean();
+  });
   srv.on("/update", HTTP_POST, [] {
     bool ok = !Update.hasError();
     json(ok ? "{\"update\":\"ok, rebooting\"}" : String("{\"error\":\"") + Update.errorString() + "\"}", ok ? 200 : 500);
-    delay(300); if (ok) ESP.restart();
+    delay(300); if (ok) restartClean();
   }, [] {
     HTTPUpload &u = srv.upload();
     if (u.status == UPLOAD_FILE_START) { jobRun = false; Update.begin(UPDATE_SIZE_UNKNOWN); }

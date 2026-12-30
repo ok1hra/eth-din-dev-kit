@@ -6,4 +6,13 @@ Modules din485-39bb (A) and din485-39d3 (B), 0.5 m cable, 13 V supply, 120R at b
 - Patterns 55/00/FF/PRBS at 115200 and 500000: no errors.
 - Baud mismatch at 115200: -4 % to +5 % (end of the tested range) without errors.
 - Idle bus: 0 bytes in 5 s.
-- **Reboot of either module puts 303 bytes of the ESP32 boot log on the bus** (GPIO16 = DE has no pull-down).
+- Boot log on the bus (FW 20261230b). Bytes received by the other module after a reboot:
+
+| | sw | clean | deep |
+|---|---|---|---|
+| 39bb, no resistor on DE | 303 | 0 | 0 |
+| 39d3, pull-down on DE | 303 | 0 | 0 |
+
+The 303 bytes were caused by the test FW, not by the missing pull-down: a software reset keeps DE routed
+to UART RTS, which goes high when the UART is reset. Fix in FW: release DE (`deRelease()`) before `ESP.restart()`.
+`deep` = wake from deep sleep, resets GPIO. A real power-on has not been tested.
